@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>詩乃さん 絵本動画シナリオ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&amp;family=Shippori+Mincho:wght@400;700&amp;family=Zen+Kaku+Gothic+New:wght@300;400&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1410;
+    --sepia: #8b6e52;
+    --cream: #f5efe6;
+    --warm-white: #faf7f2;
+    --gold: #c9a96e;
+    --grey: #b0a898;
+    --soft-red: #c45c3e;
+    --edit-blue: #3b82f6;
+    --edit-ring: rgba(59,130,246,0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--warm-white);
+    color: var(--ink);
+    font-family: 'Noto Serif JP', serif;
+    overflow-x: hidden;
+  }
+
+  /* ===== EDIT TOOLBAR ===== */
+  .edit-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--ink);
+    border-bottom: 1px solid #333;
+    padding: 0.6rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-label {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .toolbar-hint {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.65rem;
+    color: var(--grey);
+    letter-spacing: 0.05em;
+    flex: 1;
+  }
+
+  .toolbar-btn {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    padding: 0.4rem 1rem;
+    border-radius: 2px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .btn-copy {
+    background: var(--sepia);
+    color: var(--cream);
+  }
+  .btn-copy:hover { background: #a07d5e; }
+
+  .btn-download {
+    background: var(--gold);
+    color: var(--ink);
+    font-weight: bold;
+  }
+  .btn-download:hover { background: #b8924a; }
+
+  .btn-view {
+    background: #2d6a4f;
+    color: #d8f3dc;
+  }
+  .btn-view:hover { background: #1b4332; }
+
+  .btn-reset {
+    background: transparent;
+    color: var(--grey);
+    border: 1px solid #444;
+  }
+  .btn-reset:hover { color: var(--soft-red); border-color: var(--soft-red); }
+
+  .save-indicator {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.6rem;
+    color: #4ade80;
+    opacity: 0;
+    transition: opacity 0.3s;
+    letter-spacing: 0.1em;
+  }
+  .save-indicator.show { opacity: 1; }
+
+  /* ===== COVER ===== */
+  .cover {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: var(--ink);
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 40%, #2e1f0e 0%, #0e0a06 100%);
+  }
+
+  .cover-content {
+    position: relative;
+    text-align: center;
+    padding: 3rem 2rem;
+  }
+
+  .cover-label {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    margin-bottom: 2rem;
+  }
+
+  .cover-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    color: var(--cream);
+    line-height: 1.5;
+    margin-bottom: 1.2rem;
+  }
+
+  .cover-title span {
+    color: var(--gold);
+    display: block;
+    font-size: 0.6em;
+    margin-bottom: 0.5rem;
+  }
+
+  .cover-subtitle {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.8rem;
+    color: var(--grey);
+    letter-spacing: 0.15em;
+    line-height: 2;
+    white-space: pre-line;
+    outline: none;
+  }
+
+  .cover-main {
+    color: var(--cream) !important;
+    font-size: 1em !important;
+    display: block !important;
+    margin-top: 0.3rem;
+    outline: none;
+  }
+
+  .cover-label[contenteditable],
+  .cover-catch[contenteditable],
+  .cover-main[contenteditable],
+  .cover-subtitle[contenteditable] {
+    transition: outline 0.15s;
+    border-radius: 3px;
+  }
+
+  .cover-label[contenteditable]:hover,
+  .cover-catch[contenteditable]:hover,
+  .cover-main[contenteditable]:hover,
+  .cover-subtitle[contenteditable]:hover {
+    outline: 1px dashed rgba(201,169,110,0.55);
+    cursor: text;
+  }
+
+  .cover-label[contenteditable]:focus,
+  .cover-catch[contenteditable]:focus,
+  .cover-main[contenteditable]:focus,
+  .cover-subtitle[contenteditable]:focus {
+    outline: 2px solid var(--gold);
+    background: rgba(201,169,110,0.07);
+  }
+
+  /* ===== SCENARIO ===== */
+  .scenario-container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 3rem 2rem 5rem;
+  }
+
+  .intro-text {
+    text-align: center;
+    padding: 2.5rem 2rem 1.5rem;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    color: var(--grey);
+  }
+
+  /* ===== KOMA ===== */
+  .koma {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 0 2.5rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .koma-number {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.2rem;
+  }
+
+  .koma-num-text {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+  }
+
+  .koma-num-circle {
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 0.9rem;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .koma-num-line {
+    width: 1px;
+    flex: 1;
+    min-height: 40px;
+    background: linear-gradient(to bottom, var(--gold) 0%, transparent 100%);
+    opacity: 0.4;
+  }
+
+  .koma-content {
+    border-left: 2px solid var(--cream);
+    padding-left: 2rem;
+    padding-bottom: 1rem;
+  }
+
+  .koma-final .koma-content { border-left-color: var(--gold); }
+
+  /* ===== EDITABLE TAG ===== */
+  .koma-tag {
+    display: inline-block;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--warm-white);
+    background: var(--sepia);
+    padding: 0.2rem 0.7rem;
+    margin-bottom: 0.8rem;
+    outline: none;
+    cursor: text;
+    border-radius: 1px;
+    transition: box-shadow 0.15s;
+  }
+
+  /* ===== EDITABLE BLOCKS ===== */
+  .koma-visual {
+    background: var(--cream);
+    border-radius: 2px;
+    padding: 0;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+
+  .koma-final .koma-visual {
+    background: linear-gradient(135deg, #2e1f0e, #1a1410);
+  }
+
+  .block-label {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--sepia);
+    padding: 0.7rem 1.5rem 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .koma-final .block-label { color: var(--gold); }
+
+  .koma-narration .block-label {
+    color: var(--gold);
+  }
+
+  .editable-content {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.82rem;
+    line-height: 2;
+    color: #5a4a3a;
+    padding: 0.4rem 1.5rem 1rem;
+    outline: none;
+    min-height: 3em;
+    border-radius: 0 0 2px 2px;
+    transition: box-shadow 0.15s, background 0.15s;
+    white-space: pre-wrap;
+    cursor: text;
+  }
+
+  .koma-final .koma-visual .editable-content {
+    color: var(--cream);
+  }
+
+  .editable-content:focus {
+    box-shadow: inset 0 0 0 2px var(--edit-blue);
+    background: rgba(59,130,246,0.04);
+  }
+
+  .koma-tag:focus,
+  .editable-content:focus {
+    box-shadow: inset 0 0 0 2px var(--edit-blue);
+  }
+
+  /* Edit hint tooltip */
+  .editable-content:not(:focus):hover::after,
+  .koma-tag:not(:focus):hover::after {
+    content: '✏ クリックで編集';
+    position: absolute;
+    top: 0.4rem;
+    right: 0.6rem;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+    background: var(--edit-blue);
+    color: #fff;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .koma-visual { position: relative; }
+
+  /* ===== NARRATION ===== */
+  .koma-narration {
+    background: var(--ink);
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .koma-final .koma-narration { background: var(--soft-red); }
+
+  .koma-narration .editable-content {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 0.92rem;
+    line-height: 2.2;
+    color: var(--cream);
+  }
+
+  .koma-narration .editable-content:focus {
+    background: rgba(59,130,246,0.08);
+  }
+
+  /* ===== SE LINE ===== */
+  .koma-se-wrap {
+    background: rgba(255,255,255,0.05);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 0.5rem 1.5rem 0.8rem;
+    position: relative;
+  }
+
+  .koma-visual .koma-se-wrap {
+    background: rgba(0,0,0,0.04);
+    border-top: 1px solid rgba(0,0,0,0.08);
+  }
+
+  .se-label {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.58rem;
+    color: var(--grey);
+    letter-spacing: 0.15em;
+    margin-bottom: 0.2rem;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .se-label::before { content: '♪ '; }
+
+  .editable-se {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.7rem;
+    color: var(--grey);
+    letter-spacing: 0.05em;
+    outline: none;
+    border: none;
+    background: transparent;
+    width: 100%;
+    cursor: text;
+    transition: box-shadow 0.15s;
+    padding: 0.1rem 0;
+    white-space: pre-wrap;
+  }
+
+  .editable-se:focus {
+    box-shadow: 0 1px 0 0 var(--edit-blue);
+  }
+
+  /* ===== DIVIDER ===== */
+  .scene-divider {
+    text-align: center;
+    margin: 2.5rem 0;
+    position: relative;
+  }
+
+  .scene-divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0; right: 0;
+    height: 1px;
+    background: var(--cream);
+  }
+
+  .scene-divider span {
+    position: relative;
+    background: var(--warm-white);
+    padding: 0 1.5rem;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--grey);
+  }
+
+  /* ===== FOOTER NOTES ===== */
+  .footer-note {
+    border-top: 1px solid var(--cream);
+    margin-top: 4rem;
+    padding-top: 3rem;
+    text-align: center;
+  }
+
+  .footer-note h3 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1rem;
+    color: var(--sepia);
+    margin-bottom: 1.5rem;
+  }
+
+  .note-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.2rem;
+    text-align: left;
+    margin-top: 1.5rem;
+  }
+
+  .note-card {
+    background: var(--cream);
+    padding: 1.1rem 1.3rem;
+    border-top: 3px solid var(--gold);
+  }
+
+  .note-card h4 {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    color: var(--sepia);
+    margin-bottom: 0.5rem;
+  }
+
+  .note-card p {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.76rem;
+    line-height: 1.8;
+    color: #5a4a3a;
+  }
+
+  @media (max-width: 600px) {
+    .koma { grid-template-columns: 44px 1fr; gap: 0 1.2rem; }
+    .koma-content { padding-left: 1.2rem; }
+    .edit-toolbar { gap: 0.6rem; }
+  }
+
+        body { padding-top: 0 !important; }
+        .editable-content:not(:focus):hover::after,
+        .koma-tag:not(:focus):hover::after { display: none !important; }
+        .editable-content:focus, .koma-tag:focus { box-shadow: none !important; background: unset !important; }
+        .editable-content { cursor: default !important; }
+        .koma-tag { cursor: default !important; }
+      </style>
+</head>
+<body>
+
+<!-- ===== TOOLBAR ===== -->
+
+
+<!-- ===== COVER ===== -->
+<section class="cover">
+  <div class="cover-content">
+    <p class="cover-label" spellcheck="false">絵本動画シナリオ ／ 映画予告風 10コマ構成</p>
+    <h1 class="cover-title">
+      <span class="cover-catch" spellcheck="false">置き去りの自分と</span>
+      <span class="cover-main" spellcheck="false">もう一度出会う旅。</span>
+    </h1>
+    <p class="cover-subtitle" spellcheck="false">主人公 ── 詩乃<br>ジャンル ── 自己発見 ／ 感動 ／ 温かさ<br>尺感 ── 3分前後（予告編フォーマット）</p>
+  </div>
+</section>
+
+<!-- ===== SCENARIO ===== -->
+<div class="scenario-container">
+  <p class="intro-text">── SCENE BREAKDOWN ──</p>
+
+  <!-- コマ1 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">1</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">オープニング ／ 俯瞰ショット</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false"><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【演出】</strong>
+真上からの俯瞰撮影。奥に和紙で作った空・山・太陽。手前にはクレヨンで描いたれんげ畑。その中で、小さなバレリーナがくるくると回りながら踊っている。画面全体が絵本のページのよう。ゆっくりとズームアウト。その後、フェードアウト。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【工作・仕掛け】</strong>
+ジオラマ3層構造。最奥に和紙の空（薄い青）、中層に山の切り抜き、手前れんげ畑。太陽は糸で吊るした感じで黄色い丸紙、糸が見えてよい。バレリーナは紙製の糸操り人形（関節あり）を細い棒で上からコマ送りで回転。俯瞰カメラはトイモード。棒や手が画面端に映り込むくらい。子ども雑誌の付録の人物は着せ替え人形のようなフォルム。</p></div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">自分が一番自由だった、あの瞬間。</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">SE：風の音、遠い鳥のさえずり</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- コマ2 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">2</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">横ショット ／ 少女の解放</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false"><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【演出】</strong>
+カメラ切り替え。横からの撮影。れんげ畑がアップで下から入ってくる。花冠をつけた少女が、草花ごと勢いよく飛び出してくる。スローモーション気味に花びらが舞う。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【工作・仕掛け】</strong>
+横アングル。れんげをの花を下から勢いよく舞い上げる。少女の糸操り人形も同じく飛び上がるように上から引っ張り上げる。花冠は細い紙テープで作り人形の頭に接着。トイモードフィルターで色が滲んだ温かい質感に。</p></div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">自由に笑って、自由に跳んで。<br>その子の名前は、詩乃。</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">SE：明るいオルゴール調BGM、うっすら入り始める</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-divider"><span>── 暗転 ──</span></div>
+
+  <!-- コマ3 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">3</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">家路 ／ 影の世界へ</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false"><strong>【演出】</strong>
+友達と別れる詩乃の背中。笑顔が少しずつ消えていく。家の窓は暗く、隣の家から温かい光が漏れている。暗い部屋。炬燵に包まる。テレビを観ながら母を待つ詩乃。仕事で忙しい母に「もっと一緒にいて。」とせがむと「わがまま言いなさんな。」とほほをたたかれた。<div><strong>【工作・仕掛け】</strong>
+道のシーンは横アングル。背景に和紙の家並みを層状に配置。<span style="font-size: 0.82rem;">窓の内側に暖色LEDを仕込み、詩乃の家だけ消灯。</span><span style="font-size: 0.82rem;">詩乃の人形を指で少しずつ動かしてコマ撮り。友人人形と別れる場面は二体の人形を離していくコマ撮り。</span></div><div><span style="font-size: 0.82rem;"><br></span></div><div>家の内部シーンミニジオラマに切り替え。炬燵は厚紙と布切れで制作。</div><div><br></div><div>母親に叩かれる場面は要検討。</div><div>仮）</div><div>人形の関節を使った動きをコマ撮り2〜3枚で表現。詩乃の顔パーツを笑顔→無表情に差し替えるコマ撮りで「笑顔が消える」を表現。<br><div><br></div></div></div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">「一緒にいたい。」って駄目な事なの？<div>楽しい時に思いきり</div><div>歌ったり踊ったりしちゃだめなの？</div><div>詩乃は好かれるために</div><div>自分のうちから湧き上がる</div><div>欲求を封じ込めるようになり</div><div><br></div><div>誰かに褒められたり</div><div>期待される道を選ぶようになった。</div></div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：短調に転換、不安定な和音</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- コマ4 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">4</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">門番の登場 ／ 鎧をまとう</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false"><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【演出】</strong>
+</p><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]">母に叩かれた直後。詩乃の人形の顔から小さな水滴（透明ビーズか水）が落ちる。その着地点から、黒い紙がじわじわと広がり騎士のシルエットが立ち上がる。</p><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]">
+</p><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><span style="font-size: 0.82rem;">「痛みが騎士を召喚した」というイメージ。涙→広がる黒→騎士の形、という3段のコマ撮り。</span>影のようなお姫様を守る騎士が、その実体は「恐れ」そのもの。騎士は詩乃に鎧と仮面をつけさせ、頭をなで「外へ行け」と送り出す。体が硬く、表情が固く、声が小さくなる詩乃。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【工作・仕掛け】</strong>
+画面をモノトーンに。騎士は影絵人形（関節なし・シルエットのみ）。詩乃の糸操り人形に鎧パーツを一枚ずつ貼り付けていくコマ撮り。貼り付けるたびに人形の動きが小さく・ぎこちなくなるようにコマ送りの間隔を長くして「固まっていく」感覚を出す。透明な名刺ケースまたは薬ケースが「ガラスのケース」。蓋を指で閉める瞬間が映ってよい。</p></div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">傷つかないように。<br>いつしか心に、番人が現れた。<br>本当の自分を、<br>ガラスのケースに閉じ込めてしまった。</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">SE：重い扉が閉まる音</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-divider"><span>── 時は流れる ──</span></div>
+
+  <!-- コマ5 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">5</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">大人の詩乃 ／ 何かが足りない</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false"><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【演出】</strong>
+社会に出て、働き始め、資格を取り、猛勉強し、アナウンサーになって、素敵な男性と結婚し、子どもを授かる。時間が流れていく。でも何か、足りない。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【工作・仕掛け】</strong>
+詩乃の糸操り人形を軸に、衣装だけが次々と替わっていく着せ替え演出。人形の体は同一、顔も同一。変わるのは衣装と小道具だけ。コマ撮りで衣装を差し替えるたびに、背景の季節も変わる（春夏秋冬の和紙背景を差し替え）。</p><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><br></p><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]">人形はずっと同じ場所に立っている。衣装を上から重ねていくのをそのまま撮る。最後に全部の衣装をひと息に脱がすと、最初のワンピース姿に戻る。</p><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]">最後はモノトーンに。</p><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><br></p><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><br></p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]">着せ替えの順番とセット小道具：テンポよく衣装が変わっていくように</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>①就活スーツ姿</strong>
+手に履歴書（小さな紙）。背景は会社の建物（厚紙切り抜き）。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>②OL・仕事着</strong>
+手に電話（厚紙）とパソコン（厚紙）。机の前に立つ。背景オフィス。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>③資格の勉強</strong>
+手に小さな本（折り畳んだ紙）。背景に山積みの本（紙の束）。夜。固定棒から吊るした月。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>④アナウンサー衣装</strong>
+マイク（細い棒に紙の丸）を持つ。背景にカメラのシルエット（厚紙）。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>⑤ウェディングドレス</strong>
+白い紙のドレス。隣に夫の人形（スーツ）が並ぶ。固定棒から吊るした白い風船または白い花。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>⑥ふっくらしたお腹のワンピース</strong>
+丸めた綿か紙をお腹に貼り付けたバージョンの衣装。夫が隣で肩を寄せる。暖色LED。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>⑦赤ちゃんを抱く</strong>
+小さな布巻きの人形（赤ちゃん）を腕に。家族3人のシルエット。</p></div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">努力してスキルを身に着け<br>キャリア　結婚　出産<br>欲しいものは全部手に入れたはずなのに<br>何か物足りない<br>置き忘れた大切な、何かを。<br></div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：ピアノの単音、静かに</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- コマ6 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">6</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">運命の出会い ／ 画面の中の花園</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false"><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【演出】</strong>
+置いてあったパンフレット。それを取る手とパンフレットのアップ。南アフリカの砂漠に、雨の後だけ咲き乱れる無数の野花。クレヨン描きの画面の中で、花の色が波のように広がっていく。詩乃の目が、静かに見開かれる。手が止まる。息が止まる。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【工作・仕掛け】</strong>
+実際の手が小冊子（手作りのパンフレット）を持ち本物の手が入り冊子をめくると中のページが小さな飛び出す花園になっている仕掛け。BGM</p><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><br></p><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><br></p></div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">「ここだ！ずっと魂が探していた場所！理由なんてないけど、でも、どうしてもここに行かなきゃ！」</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：静寂の中に、遠い風の音だけ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-divider"><span>── 旅へ ──</span></div>
+
+  <!-- コマ7 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">7</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">女ひとり旅 ／ トラブルの連続</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false"><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【演出】</strong>
+仕事で忙しい夫。5歳の娘。親戚もおじいちゃんもおばあちゃんも送り出してくれた。高額な費用。どう考えても無理！でも行きたい！決心して震えながら伝える。いいよと快く送り出してくれる家族。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【工作・仕掛け】</strong>
+家族シーン：小さな食卓テーブルを囲む家族人形。</p><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]">「いいよ」の瞬間：家族人形の腕をワイヤーで小さく持ち上げ「手を振る」。旅立ちのシーン：スーツケースを持った詩乃の人形が空港へ。夜空には固定棒から吊るした月と星が揺れている。飛行機が飛び立つ。</p></div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">本当に欲しいものを欲しいというのが怖かった。<br>そんな事言うのはわがままだと思ってた。<br>でも、腹を決め<br>勇気を出して伝えたら<br>世界が動き出しました。</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：パーカッション主体、緊張感のあるリズム</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-divider"><span>── クライマックスへ ──</span></div>
+
+  <!-- コマ8 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">8</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">花園へ到着 ／ 喜びの爆発・そして再会</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false"><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【演出】</strong>
+バスを降りた瞬間、詩乃の目の前に──広がる、無限の花園。画面いっぱいに和紙クレヨンの花々が溢れ出す。オレンジ、黄色、白、紫。詩乃が両手を広げる。くるくると回る。笑い声が出る。涙も出る。踊るように花の中を走る。コマ2のれんげ畑が重なって見える演出。──そのとき。花の中に、見覚えのあるガラスのケースが置いてある。詩乃が近づく。中に、幼い自分が眠っている。ガラスに触れた瞬間、少女がゆっくりと目を開ける。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【工作・仕掛け】</strong>
+バス停シーン：横アングル。紙製のバスが画面外から登場し停車。詩乃の人形が降りる。ここで暗転。──次の瞬間、スケッチブックをカメラ正面でゆっくり開く。開いた瞬間にページからクレヨンの花園が現れ、同時に折り紙の蝶々が飛び出す仕掛け（スケッチブックの綴じ部分にバネ仕込みの蝶を貼り付け）。蝶の飛び出しはスローモーション撮影（コマ撮りで枚数を増やして再現）。花園の全景：3層ジオラマ、手前に和紙の花を密集、中層に丘の稜線、奥に空と太陽（固定棒から吊るし）。詩乃の人形が両手を広げ回転：コマ1・コマ2と同じ俯瞰アングル・同じ棒と糸の仕掛け——バレリーナの伏線回収ショット。ガラスケースは台の中央に置き、蓋がゆっくり開くコマ撮り。中の幼い詩乃人形が立ち上がるコマ撮り。</p></div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false"><br>ずっと、ここで待っていた。<br>「ようやく見つけた。忘れていたのは、これだったんだ。」<br><br>魂の故郷に帰ってきた<br>懐かしい感覚だった。</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：フルオーケストラ、一気に解放。その後、静寂。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- コマ9 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">9</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">統合・快進撃 ／ パワフルな今の詩乃</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false"><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【演出】</strong>
+大人の詩乃と幼い詩乃が手をつなぐ。場面が切り替わる──現在の詩乃。生徒さんと笑いながら学ぶ場面。ホームパーティーで乾杯。家族と食卓を囲む温かい光。すべての場面で、詩乃の目に光がある。鎧も仮面もない。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【工作・仕掛け】</strong>
+統合シーン：手をつなぐコマ撮りで「一つになる」演出。その後シーンを切り替え。生徒シーン：小さなテーブルを囲む人形たち、。ホームパーティーは紙コップを持った人形、固定棒から吊るした星と月の夜空が背景。食卓は暖色LEDを仕込んだ家のミニジオラマになり俯瞰。今度は家に明かりがともる。</p></div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">人生を開く鍵は「あなたの魂の叫び」に耳を傾けること<br><br><br><br><br>あの旅をきっかけに私は子どものころの「遊び心」を取り戻し夢中に楽しむ日々を過ごしています。<br><br><br><br>あなたの中にも忘れている存在がいるかもしれません。<br><br><br>もし、今あなたが「何かしようとするとブレーキがかかる。」<br>「頑張っているのに報われない。」<br>と感じているなら<br>一度、お話ししましょう。</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：軽やかで力強いテーマ曲、テンポアップ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- コマ10 -->
+  <div class="koma koma-final">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">10</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">エンディング ／ CTA</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false"><p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【演出】</strong>
+その子が外に出たとき、あなたのブランドは本物になる。さあ、迎えに行こう。潜在意識を言語化。魂が満ちる生き方。在り方を見つける。Mindful Branding。</p>
+<p class="font-claude-response-body break-words whitespace-normal leading-[1.7]"><strong>【工作・仕掛け】</strong>
+コマ1・コマ8と同じ俯瞰アングル。同じ棒と糸の仕掛け。今度は大人の詩乃の人形がれんげ畑から飛び出し、ゆっくり一回転——三度目のバレリーナ、完全な伏線回収。タイトルロゴ花が揺れる。最後に手がそっとページを一枚めくり画面が静かに白く染まる。</p><br><br><br><br><br><br></div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">その子が外に出たとき、あなたのブランドは本物になる。さあ、迎えに行こう。<br><br><br>潜在意識を言語化<br>魂が満ちる生き方<br>在り方を見つける<br>Mindful Branding</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：テーマ曲、静かに終わる。最後の一音だけ残る。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 制作メモ -->
+  <div class="footer-note">
+    <h3>── 制作メモ ／ 演出注記 ──</h3>
+    <div class="note-grid">
+      <div class="note-card">
+        <h4>全体トーン</h4>
+        <p>映画予告の「引き」の強さを持ちながら、絵本のアナログ感を全編に。クレヨンの線、和紙の質感、手書き文字が随所に見えること。CGっぽさゼロ。</p>
+      </div>
+      <div class="note-card">
+        <h4>コマ8の演出ポイント</h4>
+        <p>花園の「喜びの爆発」→「ガラスケース発見」→「再会」を1コマに凝縮。映画予告風に短いカット割りで畳み掛ける。感情の振れ幅が最大のコマ。</p>
+      </div>
+      <div class="note-card">
+        <h4>コマ2との対応</h4>
+        <p>コマ2のれんげ畑で踊る少女と、コマ8の花園で回る詩乃を視覚的に重ねる。「あの子が戻ってきた」と観客が気づく瞬間を作る。</p>
+      </div>
+      <div class="note-card">
+        <h4>ナレーション音声</h4>
+        <p>落ち着いた女性の声。コマ8の「やっと来てくれた」だけは詩乃さん本人の声で。感情は「抑えた中にある熱」で一貫。</p>
+      </div>
+      <div class="note-card">
+        <h4>NLP・キャリコンの扱い</h4>
+        <p>コマ10のCTAで初めて明示。それまでは「旅と再会の物語」だけで完結させる。ツール名は最後の10秒だけ。</p>
+      </div>
+      <div class="note-card">
+        <h4>キャッチコピー</h4>
+        <p>「やっと来てくれた。」（メイン）<br>「おいてきた自分を、迎えに行こう。」（サブ）<br>「砂漠が、花になる。」（コマ6テーマ）</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /scenario-container -->
+
+
+
+
+</body></html>
